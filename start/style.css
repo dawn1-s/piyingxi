@@ -1,0 +1,65 @@
+*{box-sizing:border-box}
+body{margin:0;background:#061e25;color:#fff7e5;font:18px/1.7 KaiTi,STKaiti,serif;overflow:hidden}
+#scene,#scene:after,#art,canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#art,canvas{object-fit:cover;object-position:54% 36%}
+#scene:after{content:"";background:linear-gradient(0deg,#001621ba,transparent 24%),radial-gradient(ellipse 41% 25% at top left,#02131ed6,transparent),radial-gradient(ellipse 28% 18% at top right,#00182794,transparent)}
+header,main{position:absolute;inset:5% 4% auto;display:flex;align-items:flex-start;justify-content:space-between;animation:rise 1.1s both;text-shadow:0 2px 12px #00171d,0 0 3px #10212b}
+
+h1,h2{font-weight:400;margin:0;line-height:1.12}
+.brand{width:min(20vw,35.5vh,450px);pointer-events:none;position:relative;margin:-1.7vh 0 0 -.75vw}
+.brand:before{content:"";position:absolute;inset:-35% -35% -30% -60%;background:radial-gradient(ellipse at 51% 45%,#04151dc9 0%,#04151d8c 36%,transparent 72%);pointer-events:none}
+.brand h1{position:relative;font-size:clamp(18px,2.1vw,46px);color:#ffe9b5;filter:drop-shadow(0 1px 1px #21190a) drop-shadow(0 3px 6px #001922bc)}
+.brand img{width:100%;height:auto;display:block;animation:inscribe .95s cubic-bezier(.25,.75,.25,1) both}
+@keyframes inscribe{from{opacity:.28;filter:blur(2px);transform:translateY(-4px) scale(1.035)}to{opacity:1;filter:blur(0);transform:none}}
+body.still .brand img{animation-play-state:paused;animation-delay:-1s}
+@media(max-aspect-ratio:5/4){.brand{width:min(30vw,22vh)}}
+@media(max-width:620px){.brand{width:min(41vw,35vh)}}
+button,a{color:inherit;background:none;border:none;font:inherit;cursor:pointer;transition:.3s}
+nav{display:flex;gap:10px}
+nav button{height:42px;width:42px;display:grid;place-items:center;border:1px solid #fff7da82;border-radius:50%;background:#031d2b89}
+nav button:hover,nav button:focus-visible{background:#fff4d8;color:#173240}
+svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#motion svg{stroke-width:2.8;width:18px}
+main{inset:auto 4.5% 5%;align-items:flex-end;animation-delay:.08s}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid #f8dd9f;outline-offset:3px}
+.play{display:flex;position:relative;align-items:center;gap:12px;--size:clamp(50px,5.2vw,80px)}
+#enter,#versions{display:flex;align-items:center;justify-content:center;height:var(--size);box-shadow:0 5px 21px #00161e4a,inset 0 1px 0 #ffffff40}
+#enter{gap:.82em;background:linear-gradient(122deg,#e1f4ee,#98c8c6);color:#103d40;text-shadow:none;font-size:clamp(20px,2.1vw,34px);letter-spacing:.14em;padding:0 1.1em 0 1.45em;border-radius:99px;border:1px solid #edfff7cc}
+#enter svg{width:1.45em;transition:transform .4s}
+#enter:hover,#versions:hover,#versions[aria-expanded=true]{filter:brightness(1.12);transform:translateY(-2px)}
+#enter:hover svg{transform:translateX(.22em)}
+#versions{width:var(--size);border-radius:34%;background:#12393fbb;border:1px solid #cce9e2ab;color:#e7fff8;backdrop-filter:blur(9px)}
+#versions svg{width:45%;stroke-width:1.9}
+#menu,.archive{background:linear-gradient(120deg,#102729ec,#0a252cbf);border:1px solid #b3dbd260;box-shadow:0 6px 20px #00131b40;backdrop-filter:blur(14px);border-radius:18px;text-shadow:none}
+#menu{position:absolute;right:0;bottom:calc(100% + 15px);width:min(312px,91vw);padding:10px;animation:rise .23s both;z-index:3}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:0 8px 4px 12px;border-bottom:1px solid #fff3;margin-bottom:6px}
+.bar button{font-size:24px;line-height:1.3}
+#choices{overflow:auto;max-height:min(42vh,330px);scrollbar-width:thin;scrollbar-color:#98c8c690 transparent;overscroll-behavior:contain}
+#choices button{display:grid;grid-template-columns:64px auto 20px;align-items:center;text-align:left;width:100%;padding:7px 11px;border-radius:9px;font-size:16px}
+#choices button span{font:14px Georgia;color:#b3d3ce}
+#choices button[aria-pressed=true]{background:#97d8cd30;color:#c6fff2}
+#choices button[aria-pressed=true]:after{content:"✓"}
+#choices button:hover,#choices button:focus-visible{background:#ffffff1f;outline-offset:-2px}
+#notice{position:absolute;bottom:calc(100% + 12px);right:10px;font-size:16px}
+.archive{width:205px;position:relative;padding:8px 10px 8px 8px;border-radius:7px 16px 16px 7px;border-left:3px double #e2ca94bf}
+#record{display:flex;gap:12px;perspective:600px}
+.page{width:81px;height:100px;overflow:hidden;border-radius:3px 9px 9px 3px;background:#253639;transform-origin:left;box-shadow:2px 0 #dbceada6,4px 0 #96836a99;position:relative}
+.page img{position:absolute;height:155%;left:50%;top:45%;transform:translate(-50%,-50%);pointer-events:none}
+.page img.student{height:145%;top:51%}
+.info{display:flex;flex-direction:column;line-height:1.37;padding:1px 0 0}
+.info small{font-size:12px;color:#d4c398;letter-spacing:.18em}
+.info strong{font-size:19px;font-weight:400;margin:3px 0}
+.info span{font-size:13px;color:#aad5cf}
+#record:hover .info span,.pager button:hover{color:white}
+.pager{display:flex;align-items:center;justify-content:space-between;position:absolute;bottom:5px;right:6px;width:98px}
+.pager button{font:23px/1 Georgia;padding:0 6px;color:#b8d9d2}
+.pager small{font:11px Georgia;color:#c6d6ce}
+dialog{width:min(480px,90vw);background:#0c2229f5;color:#ffedc9;border:1px solid #b19265;padding:2em;animation:rise .35s both}
+dialog button{color:#ffd17c;padding:0;border-bottom:1px solid}
+dialog::backdrop{background:#06161c99;backdrop-filter:blur(6px)}
+@keyframes rise{from{opacity:.7;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-aspect-ratio:5/4){#art,canvas{object-fit:contain;object-position:center}#scene{background:linear-gradient(#101e28,#385057,#0a2730)}}
+@media(max-width:620px){nav{gap:5px}nav button{width:34px;height:34px}.play{--size:41px;gap:7px}#enter{gap:.2em;font-size:16px;padding:0 .8em}.archive{width:110px;padding:6px 6px 30px}.page{display:none}.info{padding-left:6px}.info strong{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+

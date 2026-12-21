@@ -1,0 +1,8 @@
+'use strict';
+// Merge fixed scenery by material; animated cloth and interaction markers stay independent.
+window.batchCourtyardStatic=function(scene){
+ const T=THREE,groups=new Map();scene.updateMatrixWorld(true);
+ const local=new T.Matrix4().copy(scene.matrixWorld).invert();
+ scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.material.isShaderMaterial||o.name.startsWith('exterior-'))return;for(let p=o;p&&p!==scene;p=p.parent)if(p.userData.dynamic)return;const g=o.geometry;if(!g.attributes.position||!g.attributes.normal||!g.attributes.uv)return;const key=o.material.uuid+':'+o.castShadow+':'+o.receiveShadow;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);});
+ for(const objects of groups.values()){if(objects.length<3)continue;const pieces=objects.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(new T.Matrix4().multiplyMatrices(local,o.matrixWorld));return g;});const geometry=new T.BufferGeometry();for(const [name,size]of [['position',3],['normal',3],['uv',2]]){const count=pieces.reduce((n,g)=>n+g.attributes[name].array.length,0),array=new Float32Array(count);let offset=0;for(const g of pieces){array.set(g.attributes[name].array,offset);offset+=g.attributes[name].array.length;}geometry.setAttribute(name,new T.BufferAttribute(array,size));}geometry.computeBoundingSphere();const merged=new T.Mesh(geometry,objects[0].material);merged.name='static-scenery';merged.castShadow=objects[0].castShadow;merged.receiveShadow=objects[0].receiveShadow;scene.add(merged);objects.forEach(o=>o.removeFromParent());pieces.forEach(g=>g.dispose());}
+};

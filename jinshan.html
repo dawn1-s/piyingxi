@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="play.css"><title>光影留声 · 水漫金山寺</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse,#683719,#1e0e0a 74%,#100706);display:grid;align-content:center;justify-items:center;color:#ecd4a4;font:clamp(14px,2.35vh,22px) KaiTi,STKaiti,serif}
+header,footer{display:flex;align-items:center;gap:1.2em;width:min(95vw,166vh);margin:2.2vh 0}
+main{width:min(95vw,166vh);box-shadow:0 0 55px #e7873b38;outline:1px solid #cd995c77;outline-offset:4px}
+svg{display:block}button,a{cursor:pointer;color:inherit;background:none;border:none;font:inherit;text-decoration:none;padding:.3em 0}
+input{flex:1;accent-color:#dbab66;min-width:50px}strong{margin-right:auto;font-weight:normal;font-size:1.25em;letter-spacing:.14em}
+nav{display:flex;gap:1.3em}nav button{opacity:.74;border-bottom:1px solid transparent}nav button[aria-pressed=true]{border-color:#d6a55b;opacity:1;color:#fff2bc}
+button:hover,a:hover{color:white}small{margin-left:auto}#time{font: .85em Georgia;font-variant-numeric:tabular-nums;min-width:6em}
+@media(max-width:700px){header,footer{flex-wrap:wrap;gap:.6em}nav{gap:.86em}strong{width:100%}small{display:none}}
+section{display:flex;gap:1.55em;width:min(95vw,166vh);margin:0 0 1.6vh;font-size:.92em;color:#cca578;flex-wrap:wrap}
+section button[aria-pressed=true]{color:#fff5d8;text-shadow:0 0 10px #ffc96d}
+@media(max-height:760px){header,footer{margin:1.25vh 0}section{margin-bottom:1vh} main,header,section,footer{width:min(95vw,158vh)}}
+@media(max-width:700px){section{gap:.6em}}
+
+#stage51:not([hidden]){position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse,#683412,#100a07 74%);z-index:20}
+#stage51 svg{width:min(98vw,164vh);max-height:76vh;margin-bottom:13vh}
+#leave{position:fixed;right:2vw;top:.5vh;z-index:24;color:#f7d8a7;text-shadow:0 1px 4px #000}
+#report{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#160d09ee;padding:.7em}
+#practice{color:#ffd48d}
+</style>
+<header><strong>水漫金山寺</strong><nav aria-label="预览方式"><button>演出</button><button>白素贞</button><button>小青</button><button>天将</button></nav><small>光影留声</small><button id="soundButton">点击启声</button></header>
+<section aria-label="分段慢放"><button id="practice">互动试演</button><button data-loop="5.6 8.4">初扬袖</button><button data-loop="12.7 16.55">白素贞接枪</button><button data-loop="16.55 22.32">小青换位</button><button data-loop="22.85 32.25">三起水势</button><button id="clearLoop">全折</button></section>
+<main></main><div hidden id="overlay"></div><div id="stage51" hidden></div><button id="leave" hidden>退出试演　Esc</button><div id="report" hidden></div>
+<footer><button id="play">播放</button><button id="speed">1 ×</button><input type="range" min="0" max="42" step=".01" aria-label="时间"><span id="time"></span><a href="game.html">入院</a></footer>
+<script src="sound.js"></script><script src="cue.js"></script><script src="jinshan.js"></script><script>
+const root=document.querySelector('main'),bar=document.querySelector('input'),button=document.querySelector('#play'),speed=document.querySelector('#speed'),modes=[...document.querySelectorAll('nav button')];
+let draw,last=0,t=Math.max(0,Math.min(42,+location.hash.slice(1)||0)),active=false,rate=1,frame=0,mode=-1;
+const audio=CourtAudio();
+let loop=null,drumTime=-1,testing=false;
+const leave=document.querySelector('#leave'),stage=document.querySelector('#stage51'),report=document.querySelector('#report');
+function endTrial(score){
+ testing=false;window.stopCues?.();stage.hidden=true;stage.innerHTML='';leave.hidden=true;button.focus();
+ if(score){report.textContent=score;report.hidden=false;setTimeout(()=>report.hidden=true,5600)}
+}
+leave.onclick=()=>endTrial();
+document.querySelector('#practice').onclick=()=>{
+ stop();selectLoop(null);change(0);report.hidden=true;
+ testing=true;leave.hidden=false;stage.hidden=false;leave.focus();audio.hit(1);
+ const conduct=window.CourtCues({stage,audio,draw:Jinshan.run(stage),replay:false,finish:endTrial,pose:()=>{}});
+ let prev=performance.now();
+ function play(now){
+  if(!testing)return;
+  audio.tick(0,0,0,true,false);conduct(Math.min(.05,(now-prev)*.001));prev=now;
+  if(testing)requestAnimationFrame(play)
+ }
+ requestAnimationFrame(play)
+};
+document.addEventListener('keydown',e=>{if(testing&&e.key==='Escape')endTrial()});
+
+function selectLoop(btn){
+ loop=btn?btn.dataset.loop.split(' ').map(Number):null;
+ document.querySelectorAll('section button').forEach(b=>b.setAttribute('aria-pressed',btn?btn===b:b.id==='clearLoop'));
+}
+document.querySelectorAll('[data-loop]').forEach(btn=>btn.onclick=()=>{
+ selectLoop(btn);stop();t=loop[0];change(0);rate=.5;speed.textContent='0.5 ×';paint();button.click()
+});
+document.querySelector('#clearLoop').onclick=()=>{selectLoop(null);stop();change(0);t=0;rate=1;speed.textContent='1 ×';paint();button.click()};
+function paint(){draw(t);bar.value=t;document.getElementById('time').textContent=t.toFixed(2)+' / 42 s'}
+function stop(){active=false;cancelAnimationFrame(frame);button.textContent=t>=42?'重放':'播放'}
+function tick(now){if(!active)return;
+ audio.tick(0,0,0,true,false);
+ if(t>=drumTime&&t-drumTime<.17){
+  if(Jinshan.accents.some(v=>v>drumTime&&v<=t))audio.hit(1);
+  else if(Math.floor(t*2)!==Math.floor(drumTime*2))audio.hit(Math.floor(t*2)%3?2:0)
+ }
+ drumTime=t;t=Math.min(42,t+Math.max(0,now-last)*rate/1000);if(loop&&t>=loop[1])t=loop[0]+(t-loop[1]);last=now;paint();if(t<42)frame=requestAnimationFrame(tick);else stop()}
+function change(i){
+ if(mode===i)return;if(i)selectLoop(null);
+ stop();mode=i;
+ modes.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ if(i){Jinshan.portrait(root,i-1);button.textContent='回到演出'}
+ else{draw=Jinshan.run(root);paint()}
+}
+modes.forEach((b,i)=>b.onclick=()=>change(i));
+button.onclick=()=>{if(mode)change(0);if(active)return stop();if(t>=42)t=0;active=true;button.textContent='暂停';last=performance.now();frame=requestAnimationFrame(tick)};
+speed.onclick=()=>{rate=rate===1 ? .5 : rate===.5 ? .25 : 1;speed.textContent=rate+' ×'};
+bar.oninput=()=>{selectLoop(null);const next=+bar.value;if(mode)change(0);t=next;last=performance.now();paint()};
+document.addEventListener('keydown',e=>{if(!testing&&e.key===' '&&e.target===document.body){e.preventDefault();button.click()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop()});
+change(Math.max(0,['','white','green','general'].indexOf(location.hash.slice(1))));const clip=['sleeve','duel','leap','tide'].indexOf(location.hash.slice(1));if(clip>=0)document.querySelectorAll('[data-loop]')[clip].click();else if(!location.hash)button.click()
+</script></html>

@@ -1,0 +1,85 @@
+#overlay.case56{background:radial-gradient(ellipse,#21150861,#080b0eda);backdrop-filter:blur(8px);padding:1.5vh 1vw}
+#overlay.case56 #panel{
+ --tile:min(16.6vh,13.4vw,158px);--brass:#e2bc78;--milk:#ffe8bf;
+ background:linear-gradient(120deg,#622f1de0,transparent 26%,#2a1515a8 75%,#70391e99),repeating-linear-gradient(1deg,#743f251f 0 1px,transparent 2px 6px),#402318;
+ border:2px solid #241410;box-shadow:0 23px 70px #000a,0 0 0 1px #d59a56,inset 0 0 0 4px #7e4a29,inset 0 0 0 6px #221511,inset 0 0 0 7px #c08c4e,inset 0 0 24px #100400;
+ border-radius:15px;clip-path:none;color:var(--milk);width:max-content;max-width:97vw;max-height:96vh;padding:clamp(16px,2.6vh,32px);font-family:KaiTi,STKaiti,serif;animation:openBox .38s cubic-bezier(.22,.68,.3,1) both;scrollbar-width:thin;scrollbar-color:#a16c37 #251511
+}
+@keyframes openBox{from{opacity:0;transform:perspective(900px) rotateX(8deg) translateY(24px)}}
+.caseInner{position:relative}
+.caseInner:before,.caseInner:after{content:"";position:absolute;top:-1.7vh;width:9%;height:1.1vh;background:linear-gradient(#8c5629,#ffda8c 42%,#734529);border-radius:3px;box-shadow:0 2px 4px #110c08}
+.caseInner:before{left:27%}.caseInner:after{right:27%}
+.caseTitle,.caseFoot,.caseTitle>div{display:flex;align-items:center;justify-content:space-between;gap:1em}
+.caseTitle{padding:0 .6em 1.55vh}
+#panel .caseInner h2,#panel .caseInner h3{margin:0;letter-spacing:.14em;color:var(--milk);font:normal clamp(22px,4.1vh,38px) KaiTi,serif;text-shadow:0 2px 5px #200}
+#panel .caseInner small{color:var(--brass);font:clamp(13px,1.9vh,19px) KaiTi,serif;letter-spacing:.08em}
+#panel .caseInner button{cursor:pointer;border:none;padding:.4em;color:#ecc690;background:none;font:clamp(14px,2.2vh,20px) KaiTi,serif}
+#panel .caseInner button:focus-visible{outline:2px solid #ffeec4;outline-offset:2px}
+#panel .caseInner button:hover:not(:disabled){color:white;text-shadow:0 0 12px #ffc668}
+.caseLayout{display:flex;gap:1.55vh;align-items:stretch}
+.slotGrid{display:grid;grid-template-columns:repeat(4,var(--tile));grid-template-rows:repeat(3,var(--tile));gap:clamp(5px,.95vh,11px);padding:1.15vh;border-radius:8px;background:#1d1311;box-shadow:inset 0 2px 8px #090605,0 1px 0 #ab7544}
+#panel button.caseSlot{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid #89643b;border-radius:6px;background:radial-gradient(ellipse at 50% 68%,#59412c,#302119 80%);box-shadow:inset 0 3px 10px #120806,0 1px 0 #90653a;color:#ffe8bb;padding:.38em;font-size:clamp(13px,2.06vh,20px);transition:background .25s,box-shadow .25s}
+#panel button.caseSlot:disabled{cursor:default;opacity:.68;background:#34251e;border-color:#684b32}
+#panel button.caseSlot i{width:12%;aspect-ratio:1;transform:rotate(45deg);border:1px solid #8e684454;box-shadow:0 0 0 4px #291e18}
+#panel button.caseSlot[aria-pressed=true],#panel button.caseSlot.filled:hover{border-color:#f6ce8c;background:radial-gradient(ellipse at 50% 62%,#39625c,#102f31 85%);box-shadow:inset 0 0 0 2px #312319,inset 0 0 0 3px #e5b16c,0 0 12px #d49d4766}
+.caseArt{display:block;height:73%;width:90%;margin-bottom:.22em;transition:transform .25s;pointer-events:none}
+.caseArt svg,.showArt svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 3px #0e0707a6)}
+button.caseSlot.filled:hover .caseArt{transform:translateY(-3px) scale(1.055)}
+#detail56{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:calc(2.24 * var(--tile));min-width:201px;padding:1.65vh 1.4vw;border-radius:6px;background:radial-gradient(ellipse at 50% 24%,#36615a,#132f30 70%);border:1px solid #ba925c;box-shadow:inset 0 0 0 4px #142626,inset 0 0 0 5px #897951,inset 0 0 38px #12211f}
+#panel .caseInner h3{font-size:clamp(21px,3.65vh,33px);margin:.65vh 0}
+#panel .caseInner p{color:#ecdaba;font:clamp(14px,2.1vh,19px)/1.55 KaiTi,serif;margin:.48em 0 .78em;text-align:left;max-width:18em}
+.showArt{width:89%;height:calc(1.23 * var(--tile));margin-bottom:1.5vh;transition:height .35s;animation:unfold .25s ease-out}
+#detail56.enlarged .showArt{height:calc(1.84 * var(--tile));width:100%}
+#detail56.enlarged p{display:none}
+#panel #take56{background:linear-gradient(115deg,#c89553,#ffe1a5,#d19b56);padding:.45em 1.3em;color:#402519;border-radius:3px;box-shadow:inset 0 0 0 2px #c49257,inset 0 0 0 3px #754121}
+#panel #take56:hover{color:#23140c;filter:brightness(1.1)}
+.caseFoot{margin-top:1.4vh;justify-content:space-around;gap:.2em}
+.caseNotes{max-height:calc(2.43 * var(--tile));overflow:auto;text-align:left;width:100%}
+.caseNotes summary{padding:.6em 0;border-bottom:1px solid #ffe4af44;color:#e6ba76;cursor:pointer}
+#help56{position:fixed;z-index:16;right:2.7vw;bottom:7.6vh;color:#ffdfa3;font:clamp(15px,2.3vh,21px) KaiTi,serif;background:linear-gradient(108deg,#122c2ee6,#182122eb);border:1px solid #d3aa6b88;border-radius:3em;padding:.57em 1em;box-shadow:0 3px 18px #17100a55;display:flex;align-items:center;gap:.45em;cursor:pointer}
+#help56:before{content:"?";font:italic bold 1.05em Georgia,serif;width:1.24em;line-height:1.24;border:1px solid;border-radius:50%}
+#help56:hover,#help56[aria-expanded=true]{color:#ffedc6;border-color:#ffcf78;box-shadow:0 0 19px #fac87760}
+#assist56{position:fixed;bottom:calc(7.6vh + 4.25em);right:2.7vw;width:min(345px,91vw);z-index:17;border-radius:12px;background:linear-gradient(135deg,#203c3afc,#102325fc);color:#fff2d2;box-shadow:0 9px 40px #02080666,inset 0 0 0 4px #192621,inset 0 0 0 5px #9a7b4a;border:1px solid #d1ac6c;padding:19px 21px;animation:unfold .22s both;font:clamp(16px,2.45vh,20px)/1.58 KaiTi,serif}
+#assist56 p{margin:.45em 0 .67em}
+#assist56 button{background:none;border:none;color:#ffd495;font:inherit;padding:.25em 0;cursor:pointer}
+#assist56 button:hover{color:white}#assist56 .exit56{position:absolute;right:1em;top:.52em;font-size:1.32em}
+#assist56 .row56{display:flex;justify-content:space-between;align-items:center;gap:.6em;border-top:1px solid #ffe5ad44;padding-top:.36em}
+#assist56 small{color:#eab973;letter-spacing:.15em}
+body:has(#stage51:not([hidden])) :is(#assist56,#help56),body:has(#talk54:not([hidden])) :is(#assist56,#help56),#assist56[hidden],#help56[hidden]{display:none}
+body:has(.case56:not([hidden])) #help56,body:has(.inspect:not([hidden])) #help56,body:has(.manuscript:not([hidden])) #help56{bottom:1.55vh;right:1.5vw}
+@media(max-width:780px){
+ #overlay.case56 #panel{--tile:min(19.8vw,12.2vh);padding:16px}
+ .caseLayout{flex-direction:column}.caseTitle>div{gap:.35em}.caseTitle{gap:.3em}
+ #detail56{width:100%;display:grid;grid-template-columns:26% 1fr;justify-items:center;gap:3px;padding:12px}
+ #detail56 .showArt{grid-row:span 4;margin:0;height:calc(1.13 * var(--tile))}
+ #detail56.enlarged .showArt{height:calc(1.49 * var(--tile))}
+ #panel .caseInner p{line-height:1.24;font-size:13px;margin:.12em 0}
+ .caseFoot{flex-wrap:wrap}.caseNotes{grid-column:span 2}
+ #panel .caseInner button{font-size:13px}
+ #assist56{bottom:4.8em}
+ #help56{font-size:14px}
+ .caseTitle h2{white-space:nowrap}
+}
+@media(max-height:535px) and (min-width:781px){#overlay.case56 #panel{--tile:15.8vh}.caseArt{height:62%}#panel .caseInner p{font-size:13px;line-height:1.3}.caseTitle{padding-bottom:4px}}
+@media(prefers-reduced-motion:reduce){.caseArt,.showArt,#assist56,#overlay.case56 #panel{animation:none;transition:none}}
+
+#panel .caseSlot:focus-visible[aria-pressed=true]{outline:none}
+#assist56.compactHint:not([hidden]){
+  top:1.1vh;bottom:auto;right:50%;transform:translateX(50%);width:min(850px,95vw);display:flex;align-items:center;gap:1em;
+  padding:12px 42px 12px 20px;min-height:68px;line-height:1.5;font-size:clamp(14px,2.35vh,20px);animation:hintIn .24s ease-out
+}
+@keyframes hintIn{from{opacity:0;top:0}}
+#assist56.compactHint .exit56{top:50%;transform:translateY(-50%);right:.56em}
+#assist56.compactHint small{display:none}
+#assist56.compactHint p{margin:0;flex:1}
+#assist56.compactHint .row56{padding:0;flex:none;gap:1em;border:none}
+#assist56.compactHint .row56 button{white-space:nowrap}
+body:has(#assist56.compactHint:not([hidden])) .craft54 .desk54 :is(h2,.memory){visibility:hidden}
+body:has(#assist56.compactHint:not([hidden])) #overlay .close{visibility:hidden}
+body:has(#assist56.compactHint:not([hidden])) #overlay.craft54 #panel{margin-top:2.3vh}
+body:has(#assist56.compactHint:not([hidden])) #help56{display:none}
+@media(max-width:700px){
+ #assist56.compactHint:not([hidden]){display:block;padding:10px 32px 8px 14px}
+ #assist56.compactHint .row56{justify-content:start}
+}
+@media(prefers-reduced-motion:reduce){#assist56.compactHint:not([hidden]){animation:none}}

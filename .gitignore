@@ -1,0 +1,9 @@
+/review/
+/work/
+/versions/
+*.zip
+*.exe
+*.log
+Thumbs.db
+.DS_Store
+node_modules/

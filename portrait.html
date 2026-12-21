@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光影留声 · 人物细看</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#181918;color:#f4e3c4;font:16px "Microsoft YaHei",sans-serif}
+canvas{display:block;position:fixed;inset:0;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}header,aside,footer{position:absolute;pointer-events:none}header{top:5vh;left:4vw}h1{font:clamp(29px,3.2vw,58px) KaiTi,serif;margin:12px 0 20px;letter-spacing:.15em}small{font-size:12px;color:#ceac7c;letter-spacing:.24em}aside{right:4vw;top:5vh;text-align:right}footer{bottom:4vh;left:4vw;right:4vw;display:flex;justify-content:space-between;align-items:end}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,a{font:inherit;pointer-events:auto;color:inherit;text-decoration:none;cursor:pointer}
+button{background:#14151666;padding:.5em .9em;border:1px solid #e1bb813d;border-radius:30px;font-size:14px}
+button:hover,button.on{color:#221d15;background:#e6cda2}a{font-size:14px;color:#ebd4b7}
+#shots{flex-direction:column;width:95px;gap:12px}
+p{font-size:13px;color:#cebfa4;line-height:1.9;letter-spacing:.03em}
+aside nav{justify-content:end;margin:0 0 17px}
+#poses{margin-top:36px;gap:6px}#poses button{font-size:13px}
+@media(max-width:920px){#poses{flex-direction:column;align-items:end;margin-top:12px}}
+@media(max-height:500px){header{top:10px}aside{top:10px}h1{margin:4px 0 8px}#shots{gap:4px}#shots button{padding:.3em .8em}p{display:none}}
+#fail{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:20px;background:#2c2118}
+@media(max-width:720px){header{top:16px}header h1{margin:6px 0}aside{top:19px}aside nav{margin-bottom:8px}p{display:none}button{font-size:12px;padding:.54em .75em}#shots{width:62px;margin-top:18vh;gap:7px}small{font-size:10px}footer{bottom:16px}footer nav{max-width:75%}}
+</style>
+</head>
+<body>
+<canvas id="model" aria-label="按住拖动旋转师傅，滚轮缩放"></canvas>
+<header><small>光影留声　/　人物细看</small><h1>皮影师傅</h1>
+<nav id="shots"><button data-view="full" class="on">全身</button><button data-view="head">头颈</button><button data-view="hands">手与杆</button><button data-view="coat">衣身</button><button data-view="shoes">布鞋</button></nav></header>
+<aside><nav id="versions"><button data-version="0" class="on">新版</button><button data-version="1">上一版</button></nav><button id="play">暂停动作</button>
+<nav id="poses" aria-label="停在指定动作"><button data-pose="rest">持杆</button><button data-pose="lift">抬袖</button><button data-pose="inspect">端详</button></nav>
+<p>拖动旋转 · 滚轮缩放<br>空格暂停 · V 切换版本</p></aside>
+<footer><nav id="angles"><button data-angle="0">正面</button><button data-angle="90">右侧</button><button data-angle="180">背面</button><button data-angle="-90">左侧</button><button id="spin">自动旋转</button></nav><nav><a href="launcher.html#master">← 返回档案</a>　<a href="game.html">进院子 →</a></nav></footer>
+<div id="fail">模型载入失败，请解压完整文件夹，再使用桌面浏览器打开。</div>
+<script src="vendor/three.min.js"></script><script src="assets/images.js"></script><script src="detail-assets.js"></script>
+<script src="assets/master-albedo.js"></script><script src="assets/master-side.js"></script><script src="assets/outfit.js"></script><script src="assets/indigo.js"></script>
+<script src="master-previous.js"></script><script src="master.js"></script><script src="portrait.js"></script></body></html>

@@ -1,0 +1,48 @@
+#opening54,#talk54{position:fixed;z-index:6;left:50%;transform:translateX(-50%);width:min(880px,98vw);text-align:center;background:radial-gradient(ellipse,#160e09d9,transparent 73%);text-shadow:0 2px 5px #150800;font:clamp(18px,2.65vh,28px)/1.6 KaiTi,serif;pointer-events:none}
+#opening54{bottom:12%;padding:24px;color:#ffdfa4}#talk54{bottom:11%;padding:35px 5vw;color:#fff3dc}#talk54 b{display:block;color:#ffd385;letter-spacing:.2em}
+body:has(#talk54:not([hidden])) :is(footer,#crosshair), body:has(#opening54:not([hidden])) :is(#bagButton,#mapButton){visibility:hidden}
+#overlay.craft54{background:radial-gradient(ellipse,#24160995,#1f110ae8);backdrop-filter:blur(6px)}
+#overlay.craft54 #panel{width:min(1050px,98vw,156vh);max-height:98vh;background:none;box-shadow:none;overflow:auto;padding:10px 0;color:#fff2d2;border:0;text-align:center;clip-path:none}
+#overlay.craft54 #panel:before,#overlay.craft54 #panel:after{display:none}
+#panel .desk54 h2{font:clamp(23px,4vh,39px) KaiTi,serif;letter-spacing:.23em;color:#ffdd9e;margin:0}
+#overlay.craft54 .close{position:absolute;right:12px;top:2px;font-size:16px;color:#ffe0af}
+.desk54 canvas{display:block;width:100%;aspect-ratio:2/1;touch-action:none;cursor:grab;outline:none}
+#panel .desk54 p,#panel .desk54 output{display:block;text-align:center;margin:.3em 0;font:clamp(14px,2.4vh,21px)/1.5 KaiTi,serif;color:#fff2cb}
+#panel .desk54 output{min-height:1.5em;color:#ffce7e}
+#panel .desk54 .actions{margin:4px auto;justify-content:center;gap:20px}
+#panel .desk54 button{color:#ffdda7;font:clamp(14px,2.5vh,20px) KaiTi,serif;padding:.3em;background:none;border:0;border-bottom:1px solid #d7ae66a6}
+#panel .desk54 button:disabled{opacity:.35}
+#panel .desk54 button:hover{color:white}
+#panel .desk54 .memory{max-width:38em;margin:.3em auto;font-size:clamp(13px,2vh,17px);opacity:.85}
+body:has(#stage51:not([hidden])) header{visibility:hidden}
+@media(max-width:800px){#soundButton{padding:4px;font-size:12px}}
+#overlay.craft54 #panel{width:min(96vw,122vh,1080px);padding:0;position:relative}
+#overlay.craft54 .desk54 canvas{max-width:100%;margin:auto}
+#overlay.craft54 .desk54 p{margin:.25em auto;line-height:1.3}
+#overlay.craft54 .desk54 output{line-height:1.2;min-height:1.25em}
+#overlay.craft54 .desk54 .memory:empty{display:none}
+#overlay.craft54 .desk54 .actions{display:flex;margin:0 auto}
+#overlay.craft54 .desk54 .actions button{padding:.22em .4em}
+#cue54:not([hidden]){position:absolute;bottom:1.9vh;left:50%;transform:translateX(-50%);width:min(760px,96vw);height:11vh;display:grid;grid-template-columns:1fr 16vh 1fr;align-items:center;text-shadow:0 2px 5px black;color:#efce93;font:clamp(16px,3.1vh,32px) KaiTi,serif;pointer-events:none}
+#pad54{pointer-events:auto;position:relative;justify-self:center;display:grid;place-items:center;width:9.1vh;height:9.1vh;background:radial-gradient(circle,#553421,#190e0c);border:2px solid #deb375;border-radius:50%;padding:0;color:#fff1c7;box-shadow:inset 0 0 14px #ca873680,0 0 22px #ffc55c44;touch-action:none;user-select:none}
+#pad54[hidden]{display:none}#pad54 b{font:600 3vh KaiTi,serif}
+#pad54 i{position:absolute;inset:-2px;border-radius:50%;transform:scale(var(--size));border:1.5px solid #ffce80;box-shadow:0 0 6px #ea953766;pointer-events:none}
+#pad54:before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#ffcf67 var(--charge),#ffffff17 0);mask:radial-gradient(closest-side,transparent 87%,#000 89%);pointer-events:none}
+#pad54.inTime,#pad54.ready{background:#e1ac58;color:#321406;box-shadow:0 0 25px #ffa52f}
+#pad54.hold:not(.inTime){background:#185454}
+#line54{grid-column:1;text-align:right}#pad54{grid-column:2}
+#judgement54{grid-column:3;text-align:left;color:#ffda83}
+#judgement54.lost{color:#ff9772}
+body:has(#stage51:not([hidden])) footer{visibility:hidden}
+#stage51 svg{margin-bottom:10vh;max-height:78vh}
+@media(max-height:620px){#overlay.craft54 #panel{width:min(94vw,113vh)}#overlay.craft54 .desk54 .memory{display:none}}
+#cue54:not([hidden]){bottom:4.1vh;grid-template-columns:1fr 21vh 1fr}
+#pad54{width:8vh;height:8vh}
+#stage51 svg{max-height:76vh;margin-bottom:13vh}
+
+body:has(#overlay:not([hidden])) :is(#opening54,#talk54){visibility:hidden}
+body:has(#opening54:not([hidden])) #toast{bottom:23%;background:transparent;text-shadow:0 2px 4px #170d04}
+body:has(#talk54:not([hidden])) #interact{z-index:7}
+#talk54:not([hidden]) span{animation:word54 .32s ease-out}
+@keyframes word54{from{opacity:.1;filter:blur(2px)}to{opacity:1;filter:none}}
+#overlay.craft54{padding:5px}
