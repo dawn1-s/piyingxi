@@ -4,15 +4,42 @@
  const slim=new URLSearchParams(location.search).has('lite');
  let finished=false,failed=false;
  const requests=new Map();
+ // Keep the hosted build responsive on slow connections. Only a stalled request
+ // times out. Local files still use script tags so the game works without HTTP.
+ const transfers=new Map();
+ function showProgress(){
+  if(failed||finished||n>=required.length)return;
+  const total=Array.from(transfers.values()).reduce((sum,size)=>sum+size,0);
+  bar.max=required.length;
+  bar.value=n;
+  status.textContent='正在准备小院　'+n+' / '+required.length+(total?'　已接收 '+(total/1000000).toFixed(2)+' MB':'');
+ }
  function once(path,attempt){
   return new Promise((resolve,reject)=>{
    const tag=document.createElement('script');
+   const url=path+(attempt?'?retry='+Date.now():(path==='web/lines.js'?'?voice=64b':''));
+   if(/^https?:$/.test(location.protocol)&&required.includes(path)){
+    const xhr=new XMLHttpRequest();
+    let idle;
+    const reset=()=>{clearTimeout(idle);idle=setTimeout(()=>xhr.abort(),attempt?60000:30000)};
+    const error=()=>{clearTimeout(idle);transfers.delete(path);reject(new Error(path+' 未能载入'))};
+    xhr.open('GET',url);
+    xhr.onerror=xhr.onabort=error;
+    xhr.onprogress=e=>{reset();transfers.set(path,e.loaded);showProgress()};
+    xhr.onload=()=>{
+     clearTimeout(idle);
+     if(xhr.status!==200||!xhr.responseText||new URL(xhr.responseURL).origin!==location.origin)return error();
+     tag.text=xhr.responseText+'\n//# sourceURL='+xhr.responseURL;
+     document.head.append(tag);tag.remove();resolve();
+    };
+    reset();xhr.send();return;
+   }
    const finish=ok=>{
     clearTimeout(timer);tag.onload=tag.onerror=null;tag.remove();
     if(ok)resolve();else reject(new Error(path+' 未能载入'));
    };
-   const timer=setTimeout(()=>finish(false),attempt?45000:22000);
-   tag.src=path+(attempt?'?retry='+Date.now():'');
+   const timer=setTimeout(()=>finish(false),attempt?90000:60000);
+   tag.src=url;
    tag.onload=()=>finish(true);tag.onerror=()=>finish(false);
    document.head.append(tag);
   })
@@ -49,7 +76,8 @@
   render(){
    if(failed||finished)return;
    finished=true;box.hidden=true;
-   warm('aside');warm('crowd');warm('guests');
+   warm('aside');warm('memories');warm('lane');
+   warm('crowd');warm('guests');
   }
  };
  let n=0;
@@ -57,11 +85,10 @@
  Promise.all(required.map(async path=>{
   await load(path);
   if(failed)return;
-  bar.value=++n;
-  status.textContent='正在准备小院　'+n+' / '+required.length;
+  bar.value=++n;showProgress();
  })).then(()=>{
   if(failed)return;
-  warm('opening');
+  if(!window.CourtDialogue?.[0]?.audio)warm('opening');
   status.textContent='正在布置戏台，准备第一帧…';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(failed)return;

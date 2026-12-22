@@ -165,7 +165,7 @@ try{const n=Number(sessionStorage.getItem('courtyard-launch-version-60'));if(lab
 function choose(n,notify){
  selected=n;
  const version='v0.'+n;
- $('enter').href='game.html?v=64';
+ $('enter').href='game.html?v=64b';
  $('enter').title='启动 '+version+' · '+labels[n];
  $('versions').title='选择版本 · '+version;
  for(const row of $('choices').children)row.setAttribute('aria-pressed',String(row.value===String(n)));
