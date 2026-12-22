@@ -1,6 +1,7 @@
 'use strict';
 // Score on film time; the approach slows before each cue, retries only rewind the gesture.
 window.CourtCues=function({stage,audio,draw,replay,finish,pose}){
+ const call=audio.stageVoice?.();
  const list=[
   [1.23,'F','挑灯入幕'],[6.56,'Space','翻腕扬袖',.68],[13.34,'D','接枪'],[14.38,'A','撤步'],
   [15.65,'D','回挑'],[17.79,'A','换杆'],[18.60,'D','架枪'],[19.32,'A','拦锋'],[20.56,'D','送锋'],
@@ -54,6 +55,7 @@ window.CourtCues=function({stage,audio,draw,replay,finish,pose}){
  }
  function suspend(){if(held){t=list[n][0]-list[n][3]-.14;held=''}}
  function dispose(){
+  audio.quiet?.();
   for(const e of ['keydown','keyup'])window.removeEventListener(e,keyEvent,true);
   window.removeEventListener('blur',suspend);document.removeEventListener('visibilitychange',suspend);
   hud.remove();window.stopCues=null;window.suspendCues=null
@@ -64,6 +66,7 @@ window.CourtCues=function({stage,audio,draw,replay,finish,pose}){
  pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);input(list[n]?.[1],true)};
  pad.onpointerup=()=>{if(held)input(held,false)};pad.onpointercancel=suspend;
  function sound(){
+  call?.(t);
   const pulse=Math.floor(t*8);
   if(window.Jinshan.accents.some(at=>lastAccent<at&&t>=at))audio.hit(1);
   lastAccent=t;

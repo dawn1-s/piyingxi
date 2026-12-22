@@ -930,9 +930,9 @@ window.buildShadowMaster=function({scene,camera,station,stations,colliders,toast
  const bounce=new T.PointLight('#ffcc98',1.06,2.45,2);bounce.position.set(-10.96,1.96,-2.85);scene.add(bounce);
  colliders.push({x:-9.94,z:-2.21,w:.66,d:.73});
  station('master','和师傅说话',-9.89,-2.03);Object.assign(stations.at(-1),{ambient:true,y:1.41,range:2.08,lookDot:.87});
- let talking=0;
+ let talking=0,lip=null,speech=null,speechLength=0,opening=0;
  function speak(){
-  const p=getProgress();talking=5.4;
+  const p=getProgress();talking=speechLength=5.4;lip=speech=null;
   const words=p.performed?'今儿这折戏演完了。把影人归好套，下回还得靠它教孩子们。':p.assembled&&p.scenery?'灯亮了。你到幕后去，今儿这折戏交给你。':p.assembled?'试光时记住，人站稳了才抬袖，袖起了水纹才跟上。':p.head&&p.body&&p.arms?'头、身、袖都有了。把身段铺稳，再看颈和肩上的接点。':'你瞧，抬袖得先稳住身段。手里这根杆动一点儿，幕上就看得清。';
   toast('师傅  ·  '+words);
  }
@@ -951,7 +951,8 @@ window.buildShadowMaster=function({scene,camera,station,stations,colliders,toast
  const neutral=V(.18,-.64,.022);
  const targets=['left-arm','body','right-arm'].map(n=>figure.getObjectByName(n));
  function tick(ms,dt){
-  elapsed+=Math.min(dt,.05);const t=elapsed;talking=Math.max(0,talking-dt);
+  elapsed+=Math.min(dt,.05);const t=elapsed;const spoken=speech&&!speech.failed?Math.min(speechLength,speech.clock()):speechLength-Math.max(0,talking-dt);
+  talking=Math.max(0,speechLength-spoken);
 
   const dx=camera.position.x-actor.position.x,dz=camera.position.z-actor.position.z;
   // At the other end of the courtyard the sub-pixel locks only add shimmer.
@@ -962,7 +963,7 @@ window.buildShadowMaster=function({scene,camera,station,stations,colliders,toast
   visitor=near;attention=Math.max(0,attention-dt);
   const smooth=1-Math.exp(-dt*5),phase=t%10.6;
   const inspect=windowed(phase,5.2,6.65,8.15,10.1);
-  const address=near?Math.max(ease(attention/.65),windowed(talking,0,.65,5.05,5.4)):0;
+  const address=near?Math.max(ease(attention/.65),windowed(spoken,0,.25,speechLength-.38,speechLength)):0;
   const lean=inspect*(1-address);
   // Transfer weight to the forward foot before leaning in to inspect the puppet.
   const weight=-.45+.88*windowed(phase,4.8,6.32,8.22,10.38)+.095*Math.sin(t*1.2)-.13*address;
@@ -980,7 +981,7 @@ window.buildShadowMaster=function({scene,camera,station,stations,colliders,toast
   const gaze=address*yaw*.68-(1-address)*(.052+.083*lean+.055*Math.cos(phase*4*pi/10.6));
   head.rotation.y+=(gaze-head.rotation.y)*smooth;
   head.rotation.z+=((-.105*lean)-head.rotation.z)*smooth;
-  const nod=.062*Math.sin((5.4-talking)*5.1)*Math.min(1,talking)*Math.exp(-.6*Math.abs(5.4-talking));
+  const nod=.062*Math.sin((spoken)*5.1)*Math.min(1,talking)*Math.exp(-.6*Math.abs(spoken));
   head.rotation.x+=((.298-.081*lean)*(1-address)+address*(-.091+nod)-upper.rotation.x*.72-head.rotation.x)*smooth;
   // Rotate about a point below the ear instead of the chin.
   head.position.copy(V(0,.69,.049)).sub(V(0,.039,-.004).applyQuaternion(head.quaternion));
@@ -991,7 +992,10 @@ window.buildShadowMaster=function({scene,camera,station,stations,colliders,toast
    o.position.x+=(address*yaw*.0034+focus-o.position.x)*smooth;
    o.position.y+=(.00032*address-.00071*(1-address)+lean*.00046-o.position.y)*smooth;
   });
-  const speakAmount=talking?Math.abs(Math.sin(t*13))*Math.abs(Math.cos(t*3.6)):0;
+  const u=spoken*50,j=Math.floor(u),f=u-j;
+  const energy=lip?((lip[j]||0)*(1-f)+(lip[j+1]||0)*f)*.011:Math.abs(Math.sin(t*13))*Math.abs(Math.cos(t*3.6));
+  opening+=((talking?Math.min(1,energy):0)-opening)*(1-Math.exp(-dt*38));
+  const speakAmount=opening;
   visage.morphTargetInfluences[0]=speakAmount;
   mouth.scale.y=.0006+.002*speakAmount;
   mouth.position.y=.017-.0018*speakAmount;
@@ -1040,5 +1044,5 @@ window.buildShadowMaster=function({scene,camera,station,stations,colliders,toast
    binding.position.copy(end);binding.quaternion.copy(rod.quaternion);
   }
  }
- tick(0,1);return {tick,speak,actor,talkFor(seconds){talking=seconds}};
+ tick(0,1);return {tick,speak,actor,talkFor(seconds,envelope=null,track=null){talking=speechLength=seconds;lip=envelope;speech=track;opening=0}};
 };

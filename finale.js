@@ -2,73 +2,13 @@
 window.CourtFilm=function({camera,scene,renderer,lane,audio,guests,player,lights}){
  const T=THREE,$=s=>document.getElementById(s),clamp=x=>Math.max(0,Math.min(1,x)),S=(x,a,b)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
  const {sin,cos,PI}=Math;
- let state=null,images=null,backdrop=null;
+ let state=null,images=null;
  function preload(){
   if(images)return;
   images=['flood','dawn'].map(name=>{const i=new Image();i.src='assets/'+name+'57.png';return i})
  }
- // Rooftops beyond the walkable court only come into view above the ridges.
- function neighborhood(){
-  if(backdrop)return;
-  backdrop=new T.Group();scene.add(backdrop);
-  const g=new T.BoxGeometry(),m=new T.MeshStandardMaterial({roughness:1}),o=new T.Object3D(),rows=[];
-  function bar(x,y,z,w,h,d,color,pitch=0,side=false){
-   o.position.set(x,y,z);o.rotation.set(pitch,side?PI/2:0,0,'YXZ');o.scale.set(w,h,d);o.updateMatrix();rows.push([o.matrix.clone(),new T.Color(color)])
-  }
-  bar(0,-.38,0,120,.24,120,0x605954);
-  for(let j=-5;j<3;j++)for(let k=-3;k<=3;k++){
-   if(j>=-2&&Math.abs(k)<=2||j>=-1&&k===2||j===2||j===1)continue;
-   const x=k*12+sin(j*7+k)*.65,z=j*8-3;
-   if(z>-16&&Math.abs(x)<18||x>18&&z>-42)continue;
-   const h=2.74+.41*sin(j+8*k),w=10.5+cos(k*11+j),c=[0x474747,0x595758,0x4d5150][Math.abs(j+k)%3];
-   bar(x,h/2-.1,z,w,h+.2,5.16,0x746960);
-   bar(x,h+1,z,w+.4,.18,.22,0x918577);
-   for(let d of [-1,1]){
-    bar(x,h+.43,z+d*1.44,w+.34,.18,3.08,c,d*.31);
-    for(let n=-24;n<=24;n++)bar(x+n*.21,h+.54,z+d*1.44,.044,.045,3.06,0x666566,d*.31)
-   }
-  }
-  // Neighbouring side courts, brick paving and tiled returns in the crane shot.
-  function wing(x,z,len,h,side){
-   bar(x,h/2-.09,z,len,h+.16,3.94,0x6b615b,0,side);
-   bar(x,h+.85,z,len+.14,.14,.2,0x726f67,0,side);
-   for(const k of [-1,1]){
-    const X=x+(side?k*1.1:0),Z=z+(side?0:k*1.1);
-    bar(X,h+.36,Z,len+.16,.16,2.37,0x383d43,k*.29,side);
-    for(let j=-len*.48;j<len*.49;j+=.193)bar(X+(side?0:j),h+.45,Z-(side?j:0),.05,.05,2.38,0x666361,k*.29,side)
-   }
-  }
-  for(const s of [-1,1]){
-   bar(s*18,-.125,-3,11.9,.15,29,0x484342);
-   bar(s*18,1.36,-13.55,11.74,2.8,.27,0x595551);
-   for(let i=0;i<24;i++)bar(s*18,-.034,9-i*.88,9.8,.032,.855,i%2?0x554e48:0x514c48);
-   wing(s*14.88,-4.74,14.85,2.84+s*.17,true);
-   wing(s*18.4,-14.94,11.83,3.05,false);
-   bar(s*17.7,1.16,3.73,10.88,2.4,.22,0x695d53);
-   bar(s*17.7,2.43,3.73,10.93,.18,.46,0x373736);
-  }
-  wing(-26.22,1.61,11.41,2.91,true);wing(-26.6,-10.31,10.91,3.17,true);wing(0,-17.17,13.5,3.19,false);wing(-20.64,-5,12.5,3.18,true);
-  // Build the distant crowns from varied russet leaf clusters.
-  const buds=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),m,9*1300);
-  let seed=37,index=0;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  for(const [x,z,r]of [[-18,1,3.34],[-17,-11,3.13],[17.7,-4,3.41],[17.4,3,2.95],[-9,-15,3.06],[9,-16,3.51],[21,-14,3.78],[-23,-4,3.4],[-16,7.52,2.69]]){
-   bar(x,2.24,z,.17,4.56,.18,0x483327);
-   const tint=rand()>.5?0xb88132:0x97552f;
-   for(let j=0;j<1300;j++){
-    const a=rand()*6.28,u=rand()*1.9-.95,k=r*Math.sqrt(1-u*u)*(.24+.85*Math.sqrt(rand())),b=.064+rand()*.231;
-    o.position.set(x+cos(a)*k,4.36+r*u*.68,z+sin(a)*k);
-    o.rotation.set(.72*rand(),a,rand());o.scale.set(b*1.67,b*.57,b);o.updateMatrix();
-    buds.setMatrixAt(index,o.matrix);buds.setColorAt(index++,new T.Color(tint).multiplyScalar((.79+u*.48)*(.65+.74*rand())))
-   }
-  }
-  buds.receiveShadow=true;backdrop.add(buds);
-  const batch=new T.InstancedMesh(g,m,rows.length);
-  rows.forEach(([v,c],i)=>{batch.setMatrixAt(i,v);batch.setColorAt(i,c)});
-  backdrop.add(batch);batch.receiveShadow=true;backdrop.visible=false
- }
  function start(kind,finish){
   preload();const first=kind==='entry';
-  if(!first)neighborhood();
   const wrap=document.createElement('section');wrap.id='film57';
   wrap.innerHTML='<canvas></canvas><div class="wash"></div><div class="sub" role="status"></div><button>跳过　››</button>';
   document.body.appendChild(wrap);document.body.classList.add('reel57');
@@ -84,7 +24,6 @@ window.CourtFilm=function({camera,scene,renderer,lane,audio,guests,player,lights
   const f=state;if(!f)return;
   state=null;f.wrap.remove();document.body.classList.remove('reel57');
   f.stage.classList.remove('in57');f.stage.style.transform='';f.stage.style.opacity='';
-  if(backdrop)backdrop.visible=false;
   if(!f.first)audio.quiet();
   f.finish()
  }
@@ -154,7 +93,7 @@ window.CourtFilm=function({camera,scene,renderer,lane,audio,guests,player,lights
    };
    inset(4.67,7.48,1,-.56,1.27,.012);
    inset(11.17,14.12,2,.43,1.2,.154);
-   subtitle=t<1.57?'':t<4.7?'街坊　　快进来，今儿个唱哪一折？':t<7.78?'水漫金山！咱们坐前排吧。':t<11.32?'我小时候啊，也在这院儿里听过戏。':t<14.96?'那条白蛇，真是用一张皮子刻的？':'嘘，灯亮了，咱们等着瞧。'
+   subtitle=t<1.57?'':t<4.7?'街坊　　快进来，今儿个唱什么戏呀？':t<7.78?'水漫金山！咱们坐前排吧。':t<11.32?'我小时候，也在这院儿里听过戏。':t<14.96?'那条白蛇，真是用一张皮子刻的？':'嘘，灯亮了，等着瞧吧。'
   }else{
    const enter=S(t,0,1.84);
    stage.style.transform='scale('+(1+.63*enter)+')';stage.style.opacity=1-enter;
@@ -162,24 +101,25 @@ window.CourtFilm=function({camera,scene,renderer,lane,audio,guests,player,lights
    if(!canvas.hidden)frame(f,t);
    if(at(.25)||at(2.47)||at(4.3)||at(6.1))audio.ambient('water',sin(t)*.66,t>6?.52:1);
    if(at(2.55))audio.ambient('storm');
-   if(at(3.1))audio.neighbor(9,.3,1.035,.9);
-   if(at(7.32))audio.neighbor(10,-.23,1.19,.89);
-   if(at(11.42))audio.neighbor(11,-.15,1.13,.88);
-   subtitle=t<2.98?'':t<5.94?'小青　　姐姐，寺又高了一丈！':t<7.24?'':t<11.36?'白素贞　　小青，收了水吧。莫再伤了百姓。':t<14.58?'官人，断桥上，我等你。':'';
+   if(at(3.1))audio.neighbor(9,.3,1,1.12);
+   if(at(7.32))audio.neighbor(10,-.23,1,1.1);
+   if(at(11.48))audio.neighbor(11,-.15,1,1.1);
+   subtitle=t<2.98?'':t<5.94?'小青　　姐姐，寺又高了一丈！':t<7.24?'':t<11.36?'白素贞　　小青，收了水吧。莫再伤了百姓。':t<14.91?'官人，断桥上，我等你。':'';
    if(at(15.32)){audio.hit(1);guests.ovation()}
    if(t>13.32){
-    world=true;backdrop.visible=true;
-    const u=S(t,13.37,19.84),v=S(t,17.69,25.52);
-    const high=33+Math.max(0,1.2-view.aspect)*22;
-    view.position.set(1.32*sin(v*PI),2.23+u*1.59+(high-3.82)*v,-6.21+u*11.46+v*6);
-    view.lookAt(0,2.23-u*.85-v*1.38,-7+u*2.02+v*5.67);view.fov=51+u*5;
-    if(t>21.1&&t<25.76)subtitle='一方影窗，一院灯火。';
-    wash.style.opacity=Math.max(S(t,25.51,26.56),.96*(1-S(Math.min(Math.abs(t-15.32),Math.abs(t-18.23)),0,.21)));
-    if(t>=15.32&&t<18.23){
-     const beat=S(t,15.32,18.23);
-     view.position.set(-1.66-.39*beat,1.43+.26*beat,-6.5-.34*beat);
-     view.lookAt(-2.87-.35*beat,1.063,-4.49);view.fov=35+beat*2
+    // Match the fade to the gauze, then hold a seated-height view of the applause.
+    world=true;
+    if(t<15.32){
+     view.position.set(0,1.55,-4.68);view.lookAt(0,2.22,-7);view.fov=51
+    }else if(t<18.6){
+     const beat=S(t,15.32,18.6);
+     view.position.set(-1.7-.33*beat,1.49,-6.48-.27*beat);
+     view.lookAt(-2.87-.27*beat,1.063,-4.49);view.fov=35+beat*2
+    }else{
+     view.position.set(0,1.55,.52);view.lookAt(0,1.91,-7);view.fov=53;
+     if(t>18.94&&t<21.43)subtitle='一方影窗，一院灯火。'
     }
+    wash.style.opacity=Math.max(S(t,21.21,22.08),.98*(1-S(Math.min(Math.abs(t-15.32),Math.abs(t-18.6)),0,.26)))
    }
   }
   if(sub.textContent!==subtitle)sub.textContent=subtitle;
@@ -191,7 +131,7 @@ window.CourtFilm=function({camera,scene,renderer,lane,audio,guests,player,lights
    lane.tick(now);lights(now);renderer.render(scene,view);
    camera.position.copy(pos);camera.quaternion.copy(q)
   }
-  if(t>=(first?19:26.6))end()
+  if(t>=(first?19:22.12))end()
  }
  return {start,end,tick,preload,get active(){return !!state},get time(){return state?.time}}
 };

@@ -26,12 +26,12 @@ scene.add(new T.HemisphereLight(0xfff5e8,0xffddc9,1.01));
 function light(c,v,x,y,z){const l=new T.DirectionalLight(c,v);l.position.set(x,y,z);scene.add(l)}
 light(0xfff0da,1.37,-3,4,-4);light(0xb4d7ff,.53,3,1,-3);light(0xffdb9b,2.31,2,3,2);
 const audio=CourtAudio(),names=['系黄围巾的街坊','戴眼镜的青年','扎双髻的小姑娘','戴圆镜的爷爷','系粉围巾的奶奶','戴帽子的大叔','绿衣青年','短发姑娘'];
-const dialogue=[0,1,3,2,4],shouts=[8,5,6,-1,-1,7,5,-1];
+const dialogue=[0,1,3,2,4],shouts=[8,12,6,-1,-1,7,5,-1];
 let id=1,kind='idle',yaw=0,pitch=.02,dist=1.2,target=1.2,prev=0,drag=null,elapsed=0;
 const focus=new T.Vector3(),g=CourtAudience(scene,{
  quiet:audio.quiet,ambient(k,pan,v){if(k==='clap'&&Math.abs(pan-(id*.21-.73))<.01)audio.ambient(k,0,v)},
  neighbor(n,pan,speed,v){
-  if(kind==='talk'&&n===dialogue[id]||kind==='clap'&&n===shouts[id]&&(n!==5||((id===1)===(pan>0)))){
+  if(kind==='talk'&&n===dialogue[id]||kind==='clap'&&n===shouts[id]){
    $('subtitle').textContent=Neighbors57[n].text;return audio.neighbor(n,0,speed,v)
   }
  }

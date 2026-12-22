@@ -24,7 +24,7 @@ section button[aria-pressed=true]{color:#fff5d8;text-shadow:0 0 10px #ffc96d}
 <section aria-label="分段慢放"><button id="practice">互动试演</button><button data-loop="5.6 8.4">初扬袖</button><button data-loop="12.7 16.55">白素贞接枪</button><button data-loop="16.55 22.32">小青换位</button><button data-loop="22.85 32.25">三起水势</button><button id="clearLoop">全折</button></section>
 <main></main><div hidden id="overlay"></div><div id="stage51" hidden></div><button id="leave" hidden>退出试演　Esc</button><div id="report" hidden></div>
 <footer><button id="play">播放</button><button id="speed">1 ×</button><input type="range" min="0" max="42" step=".01" aria-label="时间"><span id="time"></span><a href="game.html">入院</a></footer>
-<script src="sound.js"></script><script src="cue.js"></script><script src="jinshan.js"></script><script>
+<script src="assets/neighbors57.js"></script><script src="sound.js"></script><script src="cue.js"></script><script src="jinshan.js"></script><script>
 const root=document.querySelector('main'),bar=document.querySelector('input'),button=document.querySelector('#play'),speed=document.querySelector('#speed'),modes=[...document.querySelectorAll('nav button')];
 let draw,last=0,t=Math.max(0,Math.min(42,+location.hash.slice(1)||0)),active=false,rate=1,frame=0,mode=-1;
 const audio=CourtAudio();

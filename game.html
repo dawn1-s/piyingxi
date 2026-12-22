@@ -1,14 +1,103 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>光影留声 · 戏班小院</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="story.css"><link rel="stylesheet" href="play.css"><link rel="stylesheet" href="chest.css"><link rel="stylesheet" href="finale.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>光影留声 · 戏班小院</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="story.css"><link rel="stylesheet" href="play.css"><link rel="stylesheet" href="chest.css"><link rel="stylesheet" href="finale.css"><link rel="stylesheet" href="mix.css"></head>
 <body>
+<style>
+#boot{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 50% 42%,#53321f,#201914 65%);color:#f1dbaf;font:16px/1.8 KaiTi,STKaiti,serif;padding:1em}
+#boot[hidden]{display:none}#bootTitle{font:normal clamp(28px,5vw,47px) KaiTi,serif;letter-spacing:.14em;margin:0 0 .5em}
+#bootProgress{width:min(70vw,320px);height:5px;margin:auto;accent-color:#e5ac65}
+#bootText{margin:.85em auto;max-width:86vw;overflow-wrap:anywhere}
+#boot a,#boot button{background:none;color:#ffdf9e;border:none;padding:.45em .85em;text-decoration:underline;text-underline-offset:5px}
+</style>
+<section id="boot" role="status">
+ <h1 id="bootTitle">光影留声</h1>
+ <progress id="bootProgress" value="0" max="5" aria-label="载入进度"></progress>
+ <p id="bootText">正在准备小院…</p>
+ <div><button id="retry" hidden>重新载入</button><a href="game.html?lite=1">低负载模式</a><a href="launcher.html">返回院门</a></div>
+</section>
+
 <canvas id="world" aria-label="第一人称戏班小院，WASD移动，按住鼠标拖动转向，F交互" tabindex="0"></canvas>
 <div id="stage51" hidden></div><div class="shade"></div>
-<header style="justify-content:flex-end"><nav><button id="soundButton">声音</button><button id="poemButton" hidden>诗稿 P</button><button id="lookButton">自由环顾 L</button><button id="mapButton">地图 M</button><button id="bagButton">戏箱 Tab</button><button id="pauseButton">歇一歇 Esc</button></nav></header>
+<header style="justify-content:flex-end"><nav><button id="soundButton">声音</button><button id="mixButton">声音设置</button><button id="poemButton" hidden>诗稿 P</button><button id="lookButton">自由环顾 L</button><button id="mapButton">地图 M</button><button id="bagButton">戏箱 Tab</button><button id="pauseButton">歇一歇 Esc</button></nav></header>
 <aside id="objective"><small>今夜的戏</small><p id="task">水漫金山寺</p><div id="progress"></div></aside>
 <div id="turnGuide" hidden aria-hidden="true"></div><div id="crosshair">·</div><button id="interact" hidden></button><div id="toast" role="status"></div>
 <button id="help56" aria-controls="assist56" aria-expanded="false" title="寻求帮助（J）">寻求帮助</button><aside id="assist56" role="status" hidden></aside>
 <footer><span>W A S D 行走 · 拖动环顾 · H 看手 · F 查看</span><span>G 微光　·　Tab 戏箱</span></footer>
 <div id="opening54" hidden></div><div id="talk54" hidden></div><div id="overlay" class="overlay" hidden><section class="paper" id="panel"></section></div>
-<script src="vendor/three.min.js"></script><script src="assets/images.js"></script><script src="jinshan.js"></script><script src="detail-assets.js"></script><script src="beijing.js"></script><script src="fabric.js"></script><script src="books.js"></script><script src="masonry.js"></script><script src="atmosphere.js"></script><script src="assets/courtyard-photo.js"></script><script src="domestic.js"></script><script src="architecture.js"></script><script src="art.js"></script><script src="tree-surfaces.js"></script><script src="hutong.js"></script><script src="living.js"></script><script src="static-batch.js"></script><script src="exploration.js"></script><script src="stage-platform.js"></script><script src="doors.js"></script><script src="lighting.js"></script><script src="assets/master-albedo.js"></script><script src="assets/outfit.js"></script><script src="assets/master-side.js"></script><script src="assets/indigo.js"></script><script src="master.js"></script><script src="apprentice-body.js"></script><script src="apprentice-hand.js"></script><script src="apprentice.js"></script><script src="story.js"></script><script src="assets/dialogue.js"></script><script src="assets/assist-voice.js"></script><script src="assets/neighbors57.js"></script><script src="sound.js"></script><script src="craft.js"></script><script src="cue.js"></script><script src="chest.js"></script><script src="assist.js"></script><script src="assets/weave60.js"></script><script src="assets/neighbors-portraits.js"></script><script src="audience.js"></script><script src="finale.js"></script><script src="game.js"></script>
+<script>
+'use strict';
+(()=>{
+ const id=s=>document.getElementById(s),box=id('boot'),status=id('bootText'),bar=id('bootProgress'),retry=id('retry');
+ const slim=new URLSearchParams(location.search).has('lite');
+ let finished=false,failed=false;
+ const requests=new Map();
+ function once(path,attempt){
+  return new Promise((resolve,reject)=>{
+   const tag=document.createElement('script');
+   const finish=ok=>{
+    clearTimeout(timer);tag.onload=tag.onerror=null;tag.remove();
+    if(ok)resolve();else reject(new Error(path+' 未能载入'));
+   };
+   const timer=setTimeout(()=>finish(false),attempt?45000:22000);
+   tag.src=path+(attempt?'?retry='+Date.now():'');
+   tag.onload=()=>finish(true);tag.onerror=()=>finish(false);
+   document.head.append(tag);
+  })
+ }
+ function load(path){
+  if(!requests.has(path)){
+   const request=once(path,0).catch(()=>{
+    if(!finished&&!failed)status.textContent='网络较慢，正在重试 '+path;
+    return once(path,1)
+   }).catch(e=>{requests.delete(path);throw e});
+   requests.set(path,request);
+  }
+  return requests.get(path)
+ }
+ function fail(message){
+  if(failed)return;
+  failed=true;box.hidden=false;
+  id('bootTitle').textContent='小院暂时未能打开';
+  status.textContent=message;
+  retry.hidden=false;bar.hidden=true;
+ }
+ window.addEventListener('error',e=>{
+  if(!finished&&e.message&&(!e.filename||e.filename.startsWith(new URL('.',location.href).href)))fail(e.message)
+ });
+ id('world').addEventListener('webglcontextlost',()=>fail('显卡连接中断，请尝试低负载模式。'));
+ const background=key=>load('web/'+key+'.js');
+ const warm=key=>background(key).catch(e=>console.warn(e.message));
+ window.CourtBoot={
+  slim,fail,costumes:()=>warm('guests'),
+  async clip(line){
+   await background(line.pack);
+   return window.CourtBanks[line.pack][line.track]
+  },
+  render(){
+   if(failed||finished)return;
+   finished=true;box.hidden=true;
+   warm('aside');warm('crowd');warm('guests');
+  }
+ };
+ let n=0;
+ const required=['vendor/three.min.js','web/trees.js','web/lines.js','web/runtime.js','web/court.js'];
+ Promise.all(required.map(async path=>{
+  await load(path);
+  if(failed)return;
+  bar.value=++n;
+  status.textContent='正在准备小院　'+n+' / '+required.length;
+ })).then(()=>{
+  if(failed)return;
+  warm('opening');
+  status.textContent='正在布置戏台，准备第一帧…';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(failed)return;
+   try{window.startCourtyard()}catch(e){console.error(e);fail(e.message)}
+  }));
+ }).catch(e=>fail(e.message+'。请检查网络后重试。'));
+ setTimeout(()=>{if(!finished&&!failed)retry.hidden=false},12000);
+ retry.onclick=()=>location.reload();
+})();
+
+</script>
 </body></html>
