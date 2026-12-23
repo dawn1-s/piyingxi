@@ -159,13 +159,13 @@ function flip(direction,animate=true){
 }
 if(location.hash==='#student')flip(1,false);
 $('prev').onclick=()=>flip(-1);$('next').onclick=()=>flip(1);
-const labels={60:'掌灯心声 · 网页版'};
+const labels={60:'师徒闲话 · 网页版'};
 let selected=60,noticeTimer;
 try{const n=Number(sessionStorage.getItem('courtyard-launch-version-60'));if(labels[n])selected=n}catch{}
 function choose(n,notify){
  selected=n;
  const version='v0.'+n;
- $('enter').href='game.html?v=64b';
+ $('enter').href='game.html?v=65';
  $('enter').title='启动 '+version+' · '+labels[n];
  $('versions').title='选择版本 · '+version;
  for(const row of $('choices').children)row.setAttribute('aria-pressed',String(row.value===String(n)));

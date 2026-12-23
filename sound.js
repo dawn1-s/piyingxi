@@ -324,5 +324,5 @@ function prop(name,opening=true,out=bus.foley){
   if(kind==='water'){rustle(t,310,.35*v,1.85,pan,.4);rustle(t,2800,.071*v,1.55,-pan,.5)}
   if(kind==='storm'){rustle(t,86,.77,2.36,0,.06);tone(71,.25,2.2,t,bus.air,'sine',29)}
  }
- label();return {mixer,prop,pauseVoices,stageVoice,say,aside,voice,hit,tick,hush,lines,quiet,neighbor,ambient};
+ label();return {talking:()=>!!(speaking&&!speaking.done),mixer,prop,pauseVoices,stageVoice,say,aside,voice,hit,tick,hush,lines,quiet,neighbor,ambient};
 };

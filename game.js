@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 if (!window.THREE) {CourtBoot.fail("三维引擎未载入，请重新载入。"); $('panel').innerHTML='<h2>三维库未加载</h2><p>请完整解压项目，保留 vendor 文件夹后重新打开。</p>'; return; }
 const SAVE_KEY='shadow-courtyard-v1';
-const fresh=()=>({thread:false,shaft:false,cloud:false,tide:false,waveRig:false,letterRead:false,eastDoor:false,westDoor:false,laneScript:false,laneVoice:false,gateClosed:false,head:false,body:false,arms:false,scenery:false,assembled:false,performed:false,shelfMoved:false,tinOpen:false,keyFound:false,drawerUnlocked:false,drawerOpen:false,clothLifted:false,bookLeafFound:false});
+const fresh=()=>({tear:false,tune:false,mirror:false,thread:false,shaft:false,cloud:false,tide:false,waveRig:false,letterRead:false,eastDoor:false,westDoor:false,laneScript:false,laneVoice:false,gateClosed:false,head:false,body:false,arms:false,scenery:false,assembled:false,performed:false,shelfMoved:false,tinOpen:false,keyFound:false,drawerUnlocked:false,drawerOpen:false,clothLifted:false,bookLeafFound:false});
 let progress=fresh(), saveAvailable=true;
 try { const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(raw && raw.version===1) for(const key of Object.keys(progress)) progress[key]=raw[key]===true; } catch { saveAvailable=false; }
 if(!progress.waveRig&&progress.performed&&progress.assembled&&progress.scenery){
@@ -96,6 +96,23 @@ function updateHUD(){
 }
 function save(){help.progressChange();try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,...progress}));}catch{saveAvailable=false;}updateHUD();}
 const reactions={'小铜钥匙收进了戏箱。':'keyFound','锁舌纹丝不动。':'locked','咔哒，铜锁松开了。':'drawerUnlocked','台上还没准备好。':'early'};
+let nextThought=0;
+function walkThought(now,x,z,dx,dz){
+ if(!progress.letterRead||progress.cloud||progress.performed||now<nextThought||
+    conversation||film.active||help.open||player.holding||performanceTime>=0||
+    document.hidden||!$('overlay').hidden||$('toast').style.opacity==='1'||audio.talking()||
+    Math.hypot(dx,dz)>.2)return;
+ // From the courtyard east to the junction, then north along the lane.
+ let key;
+ if(z>13&&z<18.5&&x>2&&x<14&&dx>.001)key='tear';
+ else if(z>13&&z<18.5&&x>=17&&x<27&&dx>.001)key='tune';
+ else if(x>23.9&&x<28.1&&z<10&&z>-.5&&dz<-.001)key='mirror';
+ if(!key||progress[key]||!window.CourtAside?.[key])return;
+ const line=window.CourtAside[key];
+ progress[key]=true;save();
+ nextThought=now+(line.duration+1.6)*1000;
+ toast('我  ·  '+line.text);
+}
 const lastAside=new Map();
 function toast(text,key=reactions[text]){
  const line=window.CourtAside?.[key],now=performance.now();
@@ -174,7 +191,7 @@ function greet(){
 function playTurn(){
  const line=window.CourtDialogue[conversation],elder=line.role==='师傅';
  turn=audio.say(conversation);
- answerDelay=[0,.26,.37,.41,.32,.5,0][conversation];
+ answerDelay=[0,.15,.24,.07,.39,.64,0][conversation];
  master.talkFor(elder?line.duration:0,elder?line.lip:null,elder?turn:null);
  keys.clear();paceForward=paceSide=0;
  $('toast').style.opacity=0;$('talk54').hidden=false;
@@ -183,7 +200,7 @@ function playTurn(){
 }
 function dialogueAction(){return (conversation===6?'F · 接过诗稿':'F · 下一句')+'　 R · 重听'}
 function introduction(){
- lastAside.clear();
+ nextThought=0;lastAside.clear();
  turn=null;master.talkFor(0);
  if(progress.scenery&&!guests.active)guests.start(true);
  help.clear();
@@ -426,6 +443,7 @@ let prevX=0,prevZ=11.5,previous=performance.now();function animate(now){const el
  $('crosshair').hidden=player.holding||performanceTime>=0;
  const paused=!$('overlay').hidden;help.tick(now);
  const p=camera.position;
+ if(started)walkThought(now,p.x,p.z,p.x-prevX,p.z-prevZ);
  audio.tick(Math.hypot(p.x-prevX,p.z-prevZ),p.x,p.z,performanceTime>=0,paused);prevX=p.x;prevZ=p.z;
  if(mentor.visible){
   master.tick(now,paused?0:dt);

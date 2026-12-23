@@ -28,7 +28,7 @@ window.CourtStory=function({lane,scene,camera,platform,canTraverse,canStand,prog
   $('panel').querySelectorAll('[data-verse]').forEach(b=>b.onclick=()=>{
    const i=Number(b.dataset.verse);window.readMemory?.(i);$('asideLine').textContent='「'+thoughts[i]+'」';
   });
-  if(first)after='我  ·  头一回，台后只剩我一个人了。';
+  if(first)after='我  ·  '+window.CourtDialogue[7].text;
  }
  function onClose(){
   if(reading&&after){toast(after);after=null}

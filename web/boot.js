@@ -17,7 +17,7 @@
  function once(path,attempt){
   return new Promise((resolve,reject)=>{
    const tag=document.createElement('script');
-   const url=path+(attempt?'?retry='+Date.now():(path==='web/lines.js'?'?voice=64b':''));
+   const url=path+(attempt?'?retry='+Date.now():(['web/lines.js','web/runtime.js'].includes(path)?'?voice=65':''));
    if(/^https?:$/.test(location.protocol)&&required.includes(path)){
     const xhr=new XMLHttpRequest();
     let idle;
@@ -76,7 +76,7 @@
   render(){
    if(failed||finished)return;
    finished=true;box.hidden=true;
-   warm('aside');warm('memories');warm('lane');
+   warm('walk65');warm('aside');warm('memories');warm('lane');
    warm('crowd');warm('guests');
   }
  };
@@ -88,7 +88,7 @@
   bar.value=++n;showProgress();
  })).then(()=>{
   if(failed)return;
-  if(!window.CourtDialogue?.[0]?.audio)warm('opening');
+  if(!window.CourtDialogue?.[0]?.audio)return fail('开场配音载入失败，请重新载入。');
   status.textContent='正在布置戏台，准备第一帧…';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    if(failed)return;
