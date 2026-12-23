@@ -154,7 +154,10 @@ window.CourtAudio=()=>{
   if(track.room)lr.connect(track.room);
   src.onended=()=>{if(track.src===src){track.src=null;dispose(track)}};
   track.src=src;track.gain=g;track.start=at;
-  src.start(at,Math.min(track.offset,src.buffer.duration));
+  const stop=Math.min(track.line.cueOut??src.buffer.duration,src.buffer.duration);
+  const remaining=Math.max(0,stop-track.offset);
+  track.endAt=at+remaining;
+  src.start(at,Math.min(track.offset,stop),remaining);
  }
  function pauseVoices(state){
   frozen=state;
@@ -175,7 +178,8 @@ window.CourtAudio=()=>{
     room.connect(d);d.connect(g);g.connect(lr);lr.connect(bus[channel])
    }
   }
-  const track={line,pan,vol,channel,preview,room:space?rooms[channel]:null,start:0,offset:0,src:null,done:false};
+  const track={line,pan,vol,channel,preview,room:space?rooms[channel]:null,start:0,offset:line.cueIn||0,src:null,done:false};
+  track.replyDue=()=>!muted&&!frozen&&ctx.currentTime>=track.endAt+(line.rest??0);
   track.clock=()=>track.done?Infinity:track.offset+(track.src?Math.max(0,ctx.currentTime-track.start):0);
   const requested=performance.now();activeVoices.add(track);
   decode(line).then(buffer=>{

@@ -17,7 +17,7 @@
  function once(path,attempt){
   return new Promise((resolve,reject)=>{
    const tag=document.createElement('script');
-   const url=path+(attempt?'?retry='+Date.now():(['web/lines.js','web/runtime.js'].includes(path)?'?voice=65':''));
+   const url=path+(attempt?'?retry='+Date.now():(['web/lines.js','web/runtime.js'].includes(path)?'?voice=66':''));
    if(/^https?:$/.test(location.protocol)&&required.includes(path)){
     const xhr=new XMLHttpRequest();
     let idle;
@@ -76,7 +76,7 @@
   render(){
    if(failed||finished)return;
    finished=true;box.hidden=true;
-   warm('walk65');warm('aside');warm('memories');warm('lane');
+   warm('walk65');warm('walk66');warm('aside');warm('memories');warm('lane');
    warm('crowd');warm('guests');
   }
  };

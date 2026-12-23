@@ -6575,7 +6575,10 @@ window.CourtAudio=()=>{
   if(track.room)lr.connect(track.room);
   src.onended=()=>{if(track.src===src){track.src=null;dispose(track)}};
   track.src=src;track.gain=g;track.start=at;
-  src.start(at,Math.min(track.offset,src.buffer.duration));
+  const stop=Math.min(track.line.cueOut??src.buffer.duration,src.buffer.duration);
+  const remaining=Math.max(0,stop-track.offset);
+  track.endAt=at+remaining;
+  src.start(at,Math.min(track.offset,stop),remaining);
  }
  function pauseVoices(state){
   frozen=state;
@@ -6596,7 +6599,8 @@ window.CourtAudio=()=>{
     room.connect(d);d.connect(g);g.connect(lr);lr.connect(bus[channel])
    }
   }
-  const track={line,pan,vol,channel,preview,room:space?rooms[channel]:null,start:0,offset:0,src:null,done:false};
+  const track={line,pan,vol,channel,preview,room:space?rooms[channel]:null,start:0,offset:line.cueIn||0,src:null,done:false};
+  track.replyDue=()=>!muted&&!frozen&&ctx.currentTime>=track.endAt+(line.rest??0);
   track.clock=()=>track.done?Infinity:track.offset+(track.src?Math.max(0,ctx.currentTime-track.start):0);
   const requested=performance.now();activeVoices.add(track);
   decode(line).then(buffer=>{
@@ -8458,7 +8462,7 @@ window.CourtFilm=function({camera,scene,renderer,lane,audio,guests,player,lights
 const $ = id => document.getElementById(id);
 if (!window.THREE) {CourtBoot.fail("三维引擎未载入，请重新载入。"); $('panel').innerHTML='<h2>三维库未加载</h2><p>请完整解压项目，保留 vendor 文件夹后重新打开。</p>'; return; }
 const SAVE_KEY='shadow-courtyard-v1';
-const fresh=()=>({tear:false,tune:false,mirror:false,thread:false,shaft:false,cloud:false,tide:false,waveRig:false,letterRead:false,eastDoor:false,westDoor:false,laneScript:false,laneVoice:false,gateClosed:false,head:false,body:false,arms:false,scenery:false,assembled:false,performed:false,shelfMoved:false,tinOpen:false,keyFound:false,drawerUnlocked:false,drawerOpen:false,clothLifted:false,bookLeafFound:false});
+const fresh=()=>({chorus:false,recite:false,blade:false,palette:false,bowl:false,stepAct:false,tear:false,tune:false,mirror:false,thread:false,shaft:false,cloud:false,tide:false,waveRig:false,letterRead:false,eastDoor:false,westDoor:false,laneScript:false,laneVoice:false,gateClosed:false,head:false,body:false,arms:false,scenery:false,assembled:false,performed:false,shelfMoved:false,tinOpen:false,keyFound:false,drawerUnlocked:false,drawerOpen:false,clothLifted:false,bookLeafFound:false});
 let progress=fresh(), saveAvailable=true;
 try { const raw=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(raw && raw.version===1) for(const key of Object.keys(progress)) progress[key]=raw[key]===true; } catch { saveAvailable=false; }
 if(!progress.waveRig&&progress.performed&&progress.assembled&&progress.scenery){
@@ -8553,7 +8557,7 @@ function save(){help.progressChange();try{localStorage.setItem(SAVE_KEY,JSON.str
 const reactions={'小铜钥匙收进了戏箱。':'keyFound','锁舌纹丝不动。':'locked','咔哒，铜锁松开了。':'drawerUnlocked','台上还没准备好。':'early'};
 let nextThought=0;
 function walkThought(now,x,z,dx,dz){
- if(!progress.letterRead||progress.cloud||progress.performed||now<nextThought||
+ if(!progress.letterRead||progress.performed||now<nextThought||
     conversation||film.active||help.open||player.holding||performanceTime>=0||
     document.hidden||!$('overlay').hidden||$('toast').style.opacity==='1'||audio.talking()||
     Math.hypot(dx,dz)>.2)return;
@@ -8562,6 +8566,17 @@ function walkThought(now,x,z,dx,dz){
  if(z>13&&z<18.5&&x>2&&x<14&&dx>.001)key='tear';
  else if(z>13&&z<18.5&&x>=17&&x<27&&dx>.001)key='tune';
  else if(x>23.9&&x<28.1&&z<10&&z>-.5&&dz<-.001)key='mirror';
+ if(progress.cloud)key=null;
+ // Spoken recollections are tied to the direction of travel, never to a puzzle solution.
+ if(z>13&&z<18.5){
+  if(x< -2&&x> -12&&dx<-.001)key='chorus';
+  else if(x> -20&&x< -11&&dx>.001&&progress.chorus)key='recite';
+  else if(x>31&&x<44&&dx>.001)key='bowl';
+  else if(x>39&&x<55&&dx<-.001)key='palette';
+ }else if(x>23.9&&x<28.1){
+  if(z>22&&z<30&&dz>.001)key='stepAct';
+  else if(z>24&&z<37&&dz<-.001&&progress.shaft)key='blade';
+ }
  if(!key||progress[key]||!window.CourtAside?.[key])return;
  const line=window.CourtAside[key];
  progress[key]=true;save();
@@ -8619,7 +8634,7 @@ shadeMaster.position.z=mentor.position.z;
 scene.add(mentor,shadeMaster);
 const warm=new THREE.PointLight('#ffdfb1',1.26,2.88,2);warm.position.set(-.55,2.23,9.14);scene.add(warm);
 const stools={x:-1.55,z:8.24,w:.64,d:.71};
-let conversation=0,recalling=false,turn=null,answerDelay=0;
+let conversation=0,recalling=false,turn=null;
 const help=window.CourtAssist({progress:()=>progress,scene,camera,stations,exploration,audio,active:()=>active,
  canAsk:()=>started&&!conversation&&performanceTime<0});
 
@@ -8646,7 +8661,7 @@ function greet(){
 function playTurn(){
  const line=window.CourtDialogue[conversation],elder=line.role==='师傅';
  turn=audio.say(conversation);
- answerDelay=[0,.15,.24,.07,.39,.64,0][conversation];
+
  master.talkFor(elder?line.duration:0,elder?line.lip:null,elder?turn:null);
  keys.clear();paceForward=paceSide=0;
  $('toast').style.opacity=0;$('talk54').hidden=false;
@@ -8918,8 +8933,8 @@ let prevX=0,prevZ=11.5,previous=performance.now();function animate(now){const el
  camera.position.set(x,y,z);}
 function advanceDialogue(dt){
  if(conversation>0&&conversation<6&&turn?.done&&turn.buffer&&!turn.failed&&!turn.cancelled&&!document.hidden&&audio.mixer.state.master&&audio.mixer.state.voice){
-  answerDelay-=dt;
-  if(answerDelay<=0)greet()
+  // Use the playback clock so a slow frame does not add another full pause.
+  if(turn.replyDue())greet()
  }
 }
 updateHUD();introduction();requestAnimationFrame(animate);
